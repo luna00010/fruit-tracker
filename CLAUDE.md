@@ -1,6 +1,6 @@
-# Fruit tracker
+# Novi List (prije: Fruit tracker)
 
-Web stranica na kojoj troje prijatelja (svi iPhone) bilježi koliko su voća pojeli i natječe se na ljestvici.
+Web aplikacija **Novi List** na kojoj troje prijatelja (svi iPhone) bilježi dobre navike (voće, trening, učenje, zdravlje...) i natječe se na ljestvici. Repo i URL i dalje se zovu `fruit-tracker`.
 
 ## Način rada (važno)
 
@@ -18,7 +18,7 @@ Web stranica na kojoj troje prijatelja (svi iPhone) bilježi koliko su voća poj
 - Hosting: **GitHub Pages** (ili Netlify). Na iPhoneu: Safari → Share → Add to Home Screen.
 - Mora lijepo raditi na mobitelu (iPhone Safari).
 
-> Status: plan **odobren** (10.12.2026.). **Verzija 1 gotova** (koraci 0–7). SQL datoteke u `supabase/` pokreće korisnica ručno u SQL Editoru (`schema.sql`, `step7_undo_realtime.sql`). **V2 koraci 1–2 objavljeni.** **V2 koraci 1–3 objavljeni** (pokrenuti `v2_step1_activities.sql` i `v2_step3_titles.sql`). Sljedeće: V2 korak 4 (slike + osporavanje).
+> Status: plan **odobren** (10.12.2026.). **Verzija 1 gotova** (koraci 0–7). SQL datoteke u `supabase/` pokreće korisnica ručno u SQL Editoru (`schema.sql`, `step7_undo_realtime.sql`). **V2 koraci 1–2 objavljeni.** **V2 koraci 1–3 objavljeni.** **V2 korak 4 + preimenovanje u Novi List commitani lokalno, NISU pushani**: čeka da korisnica pokrene `supabase/v2_step4_photos.sql`. Nakon SQL-a: push.
 > Objavljeno: https://luna00010.github.io/fruit-tracker/ (GitHub Pages iz `main`, root). Repo: https://github.com/luna00010/fruit-tracker (public). Svaki `git push` na `main` automatski ažurira stranicu.
 > `js/app.js` je obična skripta (`defer`, bez ES modula) pa radi i bez servera. Ugrađeni pregled u Claude appu ne učitava vanjske skripte iz lokalne datoteke; za pravi test koristi Live Server.
 > Igrači: 🦦 Luna (korisnica), 🕊️ Veca, 🐙 Robi. Oblik titule: Luna i Veca **gospodarica**, Robi **gospodar**.
@@ -88,7 +88,7 @@ Koraci:
 1. Aktivnosti umjesto voća: tablica `activities` (kategorija, emoji, bodovi), unosi u `entries`; prijenos postojećih `eatings`. UI: prvo kategorija, pa aktivnost.
 2. Bodovi + ljestvica **Danas** (od ponoći) i **Tjedan** (od ponedjeljka 00:00, Europe/Zagreb). Sve se računa iz unosa, bez resetiranja i cron poslova.
 3. Pobjednici i titule + povijest (`js/titles.js`). Titulu nosiš idući dan/tjedan. Titule: 🏆 **Gospodar / Gospodarica dana**, 👑 **Gospodar / Gospodarica tjedna** (NE kralj/kraljica), 🦥 **Lijenčina dana**, ☕ **Plaća specijalnu kavu** (zadnji u tjednu). Izjednačeni dijele titulu; svi jednaki = nema titula. Oblik po `people.gender` ('m'/'f').
-4. Slika kao dokaz (Supabase Storage). **Bez AI-ja:** unos vrijedi odmah, ostali ga mogu osporiti (👎); ako oba ostala ospore, bodovi padaju.
+4. Slika kao dokaz (Supabase Storage, bucket `photos`, javni; slika se smanji na 1280 px JPEG u `js/photo.js`). **Bez AI-ja:** unos vrijedi odmah, ostali ga mogu osporiti (👎, tablica `disputes`); ako ga ospore svi ostali, vrijedi 0. Bez slike = pola bodova, samo za unose s `photo_rule = true` (stari unosi imaju false). "Tko si?" se pamti u `localStorage` i određuje tko osporava.
 5. Serije (streak), značke.
 6. **Minus bodovi** (želja korisnice, kasnije): aktivnosti s negativnim bodovima (loše navike). Treba promijeniti `check (points > 0)` u `activities` na `points <> 0` i paziti da ljestvica/titule rade s negativnim zbrojem.
 

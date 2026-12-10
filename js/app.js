@@ -4,6 +4,7 @@ let people = [];
 let categories = [];
 let activities = [];
 let entries = []; // svaki unos je jedan događaj: tko, što i kada
+let disputes = []; // osporavanja (👎): tko je osporio koji unos
 
 // ===== ELEMENTI STRANICE =====
 const form = document.getElementById("entry-form");
@@ -15,6 +16,10 @@ const board = document.getElementById("board");
 const titlesList = document.getElementById("titles");
 const historyBox = document.getElementById("history");
 const toast = document.getElementById("toast");
+const feed = document.getElementById("feed");
+const photoInput = document.getElementById("photo");
+const photoPreview = document.getElementById("photo-preview");
+const photoClear = document.getElementById("photo-clear");
 
 // Brzo traženje po id-u: activityById[5] → aktivnost s id 5
 let activityById = {};
@@ -66,10 +71,26 @@ function selectedPeriodStart() {
 }
 
 // ===== LJESTVICA =====
+// Osporavanja jednog unosa, ne računajući vlasnika
+function disputesOf(entry) {
+  return disputes.filter((d) => d.entry_id === entry.id && d.person_id !== entry.person_id);
+}
+
+// Odbijen = osporili su ga svi ostali (kod nas troje: oba prijatelja)
+function isRejected(entry) {
+  return disputesOf(entry).length >= people.length - 1;
+}
+
 // Koliko bodova vrijedi jedan unos
 function pointsOf(entry) {
-  return activityById[entry.activity_id]?.points ?? 0; // ?. : ako aktivnost ne postoji, 0
+  const base = activityById[entry.activity_id]?.points ?? 0; // ?. : ako aktivnost ne postoji, 0
+  if (isRejected(entry)) return 0;
+  if (entry.photo_rule && !entry.photo_path) return base / 2; // bez slike = pola
+  return base;
 }
+
+// 2.5 → "2,5" (hrvatski zapis decimala)
+const fmt = (n) => n.toLocaleString("hr-HR");
 
 // Zbroji bodove po osobi od zadanog trenutka i vrati osobe sortirane od najboljeg.
 function computeScores(since) {
@@ -100,7 +121,7 @@ function renderBoard() {
         <li style="--pct: ${pct}%">
           <span class="medal">${medal}</span>
           <span class="name">${s.emoji} ${s.name}</span>
-          <span class="count">${s.points}</span>
+          <span class="count">${fmt(s.points)}</span>
           <span class="bar"></span>
         </li>`;
     })
@@ -132,7 +153,7 @@ function renderTitles(history) {
 // Jedan red povijesti: pobjednici (s bodovima) · zadnji
 function historyRow(when, result, winIcon, loseIcon) {
   const text = result
-    ? `${winIcon} ${result.winners.map((s) => `${who(s.person)} (${s.points})`).join(", ")}` +
+    ? `${winIcon} ${result.winners.map((s) => `${who(s.person)} (${fmt(s.points)})`).join(", ")}` +
       ` · ${loseIcon} ${result.losers.map((s) => who(s.person)).join(", ")}`
     : "izjednačeno 🤝";
   return `<div class="history-row"><span class="when">${when}</span><span class="who">${text}</span></div>`;
@@ -154,12 +175,86 @@ function renderHistory(history) {
       : "");
 }
 
+// ===== ZADNJI UNOSI (DOKAZI) =====
+// Tko sam ja na ovom mobitelu (odabrana osoba u "Tko si?")
+function myId() {
+  return Number(new FormData(form).get("person"));
+}
+
+function timeLabel(date) {
+  const d = new Date(date);
+  const time = d.toLocaleTimeString("hr-HR", { hour: "2-digit", minute: "2-digit" });
+  return dayKey(d) === dayKey(new Date()) ? time : `${formatDay(dayKey(d))} ${time}`;
+}
+
+function renderFeed() {
+  const me = myId();
+  const recent = [...entries]
+    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+    .slice(0, 20); // zadnjih 20
+
+  feed.innerHTML = recent
+    .map((e) => {
+      const person = people.find((p) => p.id === e.person_id);
+      const activity = activityById[e.activity_id];
+      if (!person || !activity) return "";
+
+      const photo = e.photo_path
+        ? `<a href="${photoUrl(e.photo_path)}" target="_blank"><img class="feed-photo" src="${photoUrl(e.photo_path)}" loading="lazy" alt="Dokaz"></a>`
+        : `<div class="feed-photo feed-nophoto">${activity.emoji}</div>`;
+
+      const count = disputesOf(e).length;
+      const mine = disputes.some((d) => d.entry_id === e.id && d.person_id === me);
+      // Svoj unos ne možeš osporiti, samo vidiš koliko ga je osporilo
+      const button = e.person_id === me
+        ? (count ? `<span class="dispute-count">👎 ${count}</span>` : "")
+        : `<button type="button" class="dispute-btn ${mine ? "active" : ""}" data-entry="${e.id}">👎 ${count || ""}</button>`;
+
+      const note = isRejected(e) ? " · ❌ odbijeno" : e.photo_rule && !e.photo_path ? " · bez slike" : "";
+
+      return `
+        <li class="feed-item ${isRejected(e) ? "rejected" : ""}">
+          ${photo}
+          <div class="feed-text">
+            <b>${who(person)}</b> ${activity.emoji} ${activity.name}
+            <small>${timeLabel(e.created_at)} · +${fmt(pointsOf(e))}${note}</small>
+          </div>
+          ${button}
+        </li>`;
+    })
+    .join("") || "<li>Još nema unosa.</li>";
+}
+
+// Klik na 👎: osporiš, a drugi klik povlači osporavanje
+feed.addEventListener("click", async (event) => {
+  const btn = event.target.closest(".dispute-btn"); // klik je možda bio na tekstu unutar gumba
+  if (!btn) return;
+  const entryId = Number(btn.dataset.entry);
+  const me = myId();
+  const existing = disputes.find((d) => d.entry_id === entryId && d.person_id === me);
+
+  btn.disabled = true;
+  try {
+    if (existing) {
+      await removeDispute(existing.id);
+      removeDisputeLocal(existing.id);
+    } else {
+      addDisputeLocal(await addDispute(entryId, me));
+    }
+  } catch (err) {
+    console.error(err);
+    showToast("⚠️ Nije uspjelo, pokušaj ponovno");
+    btn.disabled = false;
+  }
+});
+
 // Sve što ovisi o unosima
 function renderAll() {
   renderBoard();
   const history = computeHistory(entries, people, pointsOf);
   renderTitles(history);
   renderHistory(history);
+  renderFeed();
 }
 
 // ===== PORUKA POTVRDE =====
@@ -195,6 +290,17 @@ function removeEntryLocal(id) {
   renderAll();
 }
 
+function addDisputeLocal(row) {
+  if (disputes.some((d) => d.id === row.id)) return;
+  disputes.push(row);
+  renderAll();
+}
+
+function removeDisputeLocal(id) {
+  disputes = disputes.filter((d) => d.id !== id);
+  renderAll();
+}
+
 async function undoEntry(id) {
   try {
     await deleteEntry(id);
@@ -213,6 +319,37 @@ const saveBtn = form.querySelector(".eat-btn");
 categoriesBox.addEventListener("change", renderActivities);
 periodsBox.addEventListener("change", renderBoard);
 
+// Zapamti tko si na ovom mobitelu (localStorage = mala trajna memorija preglednika).
+// try/catch: ako preglednik zabrani spremanje, aplikacija i dalje radi
+function loadMe() {
+  try { return localStorage.getItem("me"); } catch { return null; }
+}
+function saveMe(id) {
+  try { localStorage.setItem("me", id); } catch {}
+}
+
+peopleBox.addEventListener("change", () => {
+  saveMe(myId());
+  renderFeed(); // 👎 gumbi ovise o tome tko si
+});
+
+// ===== SLIKA =====
+function clearPhoto() {
+  photoInput.value = "";
+  photoPreview.hidden = true;
+  photoClear.hidden = true;
+  photoPreview.removeAttribute("src");
+}
+
+photoInput.addEventListener("change", () => {
+  const file = photoInput.files[0];
+  if (!file) return clearPhoto();
+  photoPreview.src = URL.createObjectURL(file);
+  photoPreview.hidden = false;
+  photoClear.hidden = false;
+});
+photoClear.addEventListener("click", clearPhoto);
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault(); // inače bi preglednik ponovno učitao stranicu
 
@@ -223,12 +360,21 @@ form.addEventListener("submit", async (event) => {
 
   saveBtn.disabled = true; // spriječi dupli unos dok čekamo bazu
   try {
-    const saved = await addEntry(personId, activityId);
+    // Ako je odabrana slika: smanji je i pošalji prije spremanja unosa
+    let photoPath = null;
+    const file = photoInput.files[0];
+    if (file) {
+      saveBtn.textContent = "Šaljem sliku… 📤";
+      photoPath = await uploadPhoto(await compressImage(file));
+    }
+
+    const saved = await addEntry(personId, activityId, photoPath);
     addEntryLocal(saved);
+    clearPhoto();
 
     const person = people.find((p) => p.id === personId);
     const activity = activityById[activityId];
-    showToast(`${person.emoji} ${person.name} +${activity.points} ${activity.emoji}`, {
+    showToast(`${person.emoji} ${person.name} +${fmt(pointsOf(saved))} ${activity.emoji}`, {
       label: "Poništi",
       onClick: () => undoEntry(saved.id),
     });
@@ -237,6 +383,7 @@ form.addEventListener("submit", async (event) => {
     showToast("⚠️ Nije spremljeno, pokušaj ponovno");
   } finally {
     saveBtn.disabled = false; // izvrši se uvijek, i nakon uspjeha i nakon greške
+    saveBtn.textContent = "Gotovo! 💪";
   }
 });
 
@@ -244,11 +391,12 @@ form.addEventListener("submit", async (event) => {
 async function init() {
   try {
     // Svi upiti šalju se istovremeno; čekamo da stignu svi
-    [people, categories, activities, entries] = await Promise.all([
+    [people, categories, activities, entries, disputes] = await Promise.all([
       getPeople(),
       getCategories(),
       getActivities(),
       getEntries(),
+      getDisputes(),
     ]);
   } catch (err) {
     console.error(err);
@@ -259,6 +407,9 @@ async function init() {
   activityById = Object.fromEntries(activities.map((a) => [a.id, a]));
 
   renderChoices(peopleBox, people, "person", (p) => `${p.emoji} ${p.name}`);
+  // Odaberi osobu zapamćenu na ovom mobitelu
+  const saved = peopleBox.querySelector(`input[value="${loadMe()}"]`);
+  if (saved) saved.checked = true;
   renderChoices(categoriesBox, categories, "category", (c) => `<b>${c.emoji}</b>${c.name}`, "category");
   renderActivities();
   renderAll();
@@ -268,13 +419,17 @@ async function init() {
     if (payload.eventType === "INSERT") addEntryLocal(payload.new);
     if (payload.eventType === "DELETE") removeEntryLocal(payload.old.id);
   });
+  onDisputesChange((payload) => {
+    if (payload.eventType === "INSERT") addDisputeLocal(payload.new);
+    if (payload.eventType === "DELETE") removeDisputeLocal(payload.old.id);
+  });
 
   // iPhone uspava stranicu u pozadini; kad se vratiš, ponovno učitaj unose
   // (i nacrtaj ljestvicu iznova, jer je u međuvremenu možda počeo novi dan)
   document.addEventListener("visibilitychange", async () => {
     if (document.visibilityState !== "visible") return;
     try {
-      entries = await getEntries();
+      [entries, disputes] = await Promise.all([getEntries(), getDisputes()]);
       renderAll();
     } catch (err) {
       console.error(err);

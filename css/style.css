@@ -335,3 +335,109 @@ legend {
 .history-row .who {
   text-align: right;
 }
+
+/* ===== Slika u obrascu ===== */
+.photo-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.photo-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 2px dashed var(--border);
+  border-radius: 12px;
+  background: var(--choice-bg);
+  font-weight: 600;
+  cursor: pointer;
+}
+.photo-btn input {
+  /* pravo polje za datoteku je ružno; sakrijemo ga, a klik na label ga otvara */
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.photo-preview {
+  width: 48px;
+  height: 48px;
+  object-fit: cover; /* izreži da popuni kvadrat */
+  border-radius: 8px;
+}
+.photo-clear {
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.hint {
+  margin: 4px 0 12px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+/* ===== Zadnji unosi ===== */
+.feed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.feed-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+.feed-item:last-child {
+  border-bottom: none;
+}
+.feed-item.rejected .feed-text {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+.feed-photo {
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  object-fit: cover;
+  display: block;
+}
+.feed-nophoto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--track);
+  font-size: 1.6rem;
+}
+.feed-text {
+  flex: 1;
+  font-size: 0.9rem;
+}
+.feed-text small {
+  display: block;
+  color: var(--muted);
+}
+.dispute-btn {
+  min-width: 52px;
+  min-height: 40px;
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  background: var(--choice-bg);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.dispute-btn.active {
+  border-color: #e53935;
+  background: rgb(229 57 53 / 0.15);
+}
+.dispute-count {
+  color: var(--muted);
+  font-size: 0.9rem;
+}

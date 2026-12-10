@@ -3,7 +3,7 @@
 // "supabase" je globalni objekt iz CDN skripte u index.html
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const ENTRY_COLUMNS = "id, person_id, activity_id, created_at";
+const ENTRY_COLUMNS = "id, person_id, activity_id, created_at, photo_path, photo_rule";
 
 // Supabase vraća { data, error }; grešku bacimo dalje da je app.js uhvati
 async function getPeople() {
@@ -35,10 +35,11 @@ async function getEntries() {
 }
 
 // Spremi jedan unos; baza sama doda id i created_at, a mi dobijemo spremljeni redak natrag
-async function addEntry(personId, activityId) {
+// photoPath: ime slike u spremištu ili null
+async function addEntry(personId, activityId, photoPath = null) {
   const { data, error } = await db
     .from("entries")
-    .insert({ person_id: personId, activity_id: activityId })
+    .insert({ person_id: personId, activity_id: activityId, photo_path: photoPath })
     .select(ENTRY_COLUMNS)
     .single();
   if (error) throw error;
@@ -57,5 +58,47 @@ async function deleteEntry(id) {
 function onEntriesChange(callback) {
   db.channel("entries-changes")
     .on("postgres_changes", { event: "*", schema: "public", table: "entries" }, callback)
+    .subscribe();
+}
+
+// ===== SLIKE =====
+// Pošalji sliku u spremište "photos" pod nasumičnim imenom; vrati to ime
+async function uploadPhoto(blob) {
+  const path = `${crypto.randomUUID()}.jpg`;
+  const { error } = await db.storage.from("photos").upload(path, blob, { contentType: "image/jpeg" });
+  if (error) throw error;
+  return path;
+}
+
+// Javni link na sliku
+function photoUrl(path) {
+  return db.storage.from("photos").getPublicUrl(path).data.publicUrl;
+}
+
+// ===== OSPORAVANJA =====
+async function getDisputes() {
+  const { data, error } = await db.from("disputes").select("id, entry_id, person_id");
+  if (error) throw error;
+  return data;
+}
+
+async function addDispute(entryId, personId) {
+  const { data, error } = await db
+    .from("disputes")
+    .insert({ entry_id: entryId, person_id: personId })
+    .select("id, entry_id, person_id")
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+async function removeDispute(id) {
+  const { error } = await db.from("disputes").delete().eq("id", id);
+  if (error) throw error;
+}
+
+function onDisputesChange(callback) {
+  db.channel("disputes-changes")
+    .on("postgres_changes", { event: "*", schema: "public", table: "disputes" }, callback)
     .subscribe();
 }

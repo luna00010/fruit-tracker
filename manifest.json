@@ -1,6 +1,6 @@
 {
-  "name": "Fruit tracker",
-  "short_name": "Fruit",
+  "name": "Novi List",
+  "short_name": "Novi List",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f6f8f4",

@@ -6,12 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- Kad se doda na početni zaslon, otvara se bez Safarijeve trake -->
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Fruit">
+  <meta name="apple-mobile-web-app-title" content="Novi List">
   <!-- Stranica podržava svijetli i tamni način; boja trake prati način rada -->
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#2e7d32" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#14361a" media="(prefers-color-scheme: dark)">
-  <title>Fruit tracker</title>
+  <title>Novi List</title>
   <link rel="stylesheet" href="css/style.css">
   <!-- Ikona na početnom zaslonu iPhonea i opis "aplikacije" -->
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
@@ -22,11 +22,12 @@
   <script src="js/config.js" defer></script>
   <script src="js/db.js" defer></script>
   <script src="js/titles.js" defer></script>
+  <script src="js/photo.js" defer></script>
   <script src="js/app.js" defer></script>
 </head>
 <body>
   <header class="top">
-    <h1>🍉 Fruit tracker</h1>
+    <h1>🍃 Novi List</h1>
     <p class="subtitle">Tko je najproduktivniji?</p>
   </header>
 
@@ -49,6 +50,17 @@
         <div class="activities" id="activities"></div>
       </fieldset>
 
+      <!-- Slika kao dokaz (neobavezna). accept="image/*": iPhone nudi kameru ili galeriju -->
+      <div class="photo-row">
+        <label class="photo-btn">
+          📷 Dodaj sliku
+          <input type="file" id="photo" accept="image/*">
+        </label>
+        <img id="photo-preview" class="photo-preview" alt="Odabrana slika" hidden>
+        <button type="button" id="photo-clear" class="photo-clear" aria-label="Makni sliku" hidden>✕</button>
+      </div>
+      <p class="hint">Bez slike dobivaš pola bodova.</p>
+
       <!-- type="submit": klik šalje formu, a JS taj događaj presretne -->
       <button type="submit" class="eat-btn">Gotovo! 💪</button>
     </form>
@@ -62,6 +74,13 @@
         <label class="choice"><input type="radio" name="period" value="week"><span>Tjedan</span></label>
       </div>
       <ol class="board" id="board"><li>Učitavam…</li></ol>
+    </section>
+
+    <!-- ===== ZADNJI UNOSI: dokazi i osporavanje ===== -->
+    <section class="card">
+      <h2>📸 Zadnji unosi</h2>
+      <p class="hint">Ne vjeruješ? 👎 Ako unos ospore oba ostala, ne vrijedi ništa.</p>
+      <ul class="feed" id="feed"></ul>
     </section>
 
     <!-- ===== TITULE ===== -->
