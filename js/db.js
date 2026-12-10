@@ -17,7 +17,7 @@ async function getFruits() {
 }
 
 async function getEatings() {
-  const { data, error } = await db.from("eatings").select("person_id, fruit_id, created_at");
+  const { data, error } = await db.from("eatings").select("id, person_id, fruit_id, created_at");
   if (error) throw error;
   return data;
 }
@@ -27,8 +27,23 @@ async function addEating(personId, fruitId) {
   const { data, error } = await db
     .from("eatings")
     .insert({ person_id: personId, fruit_id: fruitId })
-    .select("person_id, fruit_id, created_at")
+    .select("id, person_id, fruit_id, created_at")
     .single();
   if (error) throw error;
   return data;
+}
+
+// Obriši unos (Poništi). RLS dopušta samo unose mlađe od 10 minuta.
+async function deleteEating(id) {
+  const { data, error } = await db.from("eatings").delete().eq("id", id).select("id");
+  if (error) throw error;
+  // RLS ne javlja grešku, samo ne obriše ništa; zato provjerimo broj obrisanih redaka
+  if (data.length === 0) throw new Error("Unos nije obrisan (stariji od 10 min?)");
+}
+
+// Uživo: callback se pozove za svaki novi (INSERT) ili obrisani (DELETE) unos, od bilo koga
+function onEatingsChange(callback) {
+  db.channel("eatings-changes")
+    .on("postgres_changes", { event: "*", schema: "public", table: "eatings" }, callback)
+    .subscribe();
 }

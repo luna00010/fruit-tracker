@@ -230,6 +230,22 @@ legend {
 .toast.show {
   transform: translate(-50%, 0);
   opacity: 1;
+  pointer-events: auto; /* da se gumb "Poništi" može kliknuti */
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.toast-btn {
+  border: none;
+  background: none;
+  padding: 4px 0;
+  color: inherit;
+  text-decoration: underline;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .eat-btn:disabled {

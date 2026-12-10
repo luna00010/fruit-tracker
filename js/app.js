@@ -62,11 +62,46 @@ function renderBoard() {
 
 // ===== PORUKA POTVRDE =====
 let toastTimer;
-function showToast(text) {
+// action (neobavezno): { label, onClick } → gumb u poruci, npr. "Poništi"
+function showToast(text, action) {
   toast.textContent = text;
+  if (action) {
+    const btn = document.createElement("button");
+    btn.className = "toast-btn";
+    btn.textContent = action.label;
+    btn.addEventListener("click", () => {
+      toast.classList.remove("show");
+      action.onClick();
+    });
+    toast.append(btn);
+  }
   toast.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove("show"), 2000);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), action ? 5000 : 2000);
+}
+
+// ===== PROMJENE LOKALNOG NIZA =====
+// Isti unos može stići dvaput (naš insert + realtime obavijest), zato provjera po id-u
+function addEatingLocal(row) {
+  if (eatings.some((e) => e.id === row.id)) return;
+  eatings.push(row);
+  renderBoard();
+}
+
+function removeEatingLocal(id) {
+  eatings = eatings.filter((e) => e.id !== id);
+  renderBoard();
+}
+
+async function undoEating(id) {
+  try {
+    await deleteEating(id);
+    removeEatingLocal(id);
+    showToast("↩️ Poništeno");
+  } catch (err) {
+    console.error(err);
+    showToast("⚠️ Poništavanje nije uspjelo");
+  }
 }
 
 // ===== UNOS =====
@@ -82,12 +117,14 @@ form.addEventListener("submit", async (event) => {
   eatBtn.disabled = true; // spriječi dupli unos dok čekamo bazu
   try {
     const saved = await addEating(personId, fruitId);
-    eatings.push(saved);
-    renderBoard();
+    addEatingLocal(saved);
 
     const person = people.find((p) => p.id === personId);
     const fruit = fruits.find((f) => f.id === fruitId);
-    showToast(`${person.emoji} ${person.name} +1 ${fruit.emoji}`);
+    showToast(`${person.emoji} ${person.name} +1 ${fruit.emoji}`, {
+      label: "Poništi",
+      onClick: () => undoEating(saved.id),
+    });
   } catch (err) {
     console.error(err);
     showToast("⚠️ Nije spremljeno, pokušaj ponovno");
@@ -110,6 +147,23 @@ async function init() {
   renderChoices(peopleBox, people, "person", (p) => `${p.emoji} ${p.name}`);
   renderChoices(fruitsBox, fruits, "fruit", (f) => `<b>${f.emoji}</b>${f.name}`);
   renderBoard();
+
+  // Uživo: unosi drugih odmah se vide na ljestvici
+  onEatingsChange((payload) => {
+    if (payload.eventType === "INSERT") addEatingLocal(payload.new);
+    if (payload.eventType === "DELETE") removeEatingLocal(payload.old.id);
+  });
+
+  // iPhone uspava stranicu u pozadini; kad se vratiš, ponovno učitaj unose
+  document.addEventListener("visibilitychange", async () => {
+    if (document.visibilityState !== "visible") return;
+    try {
+      eatings = await getEatings();
+      renderBoard();
+    } catch (err) {
+      console.error(err);
+    }
+  });
 }
 
 init();

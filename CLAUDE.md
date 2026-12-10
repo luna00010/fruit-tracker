@@ -18,7 +18,8 @@ Web stranica na kojoj troje prijatelja (svi iPhone) bilježi koliko su voća poj
 - Hosting: **GitHub Pages** (ili Netlify). Na iPhoneu: Safari → Share → Add to Home Screen.
 - Mora lijepo raditi na mobitelu (iPhone Safari).
 
-> Status: plan **odobren** (10.12.2026.). Koraci 0–5 gotovi (tablice: `supabase/schema.sql`, pokrenuto u SQL Editoru), sljedeći je **V1, korak 6** (objava na GitHub Pages).
+> Status: plan **odobren** (10.12.2026.). **Verzija 1 gotova** (koraci 0–7). SQL datoteke u `supabase/` pokreće korisnica ručno u SQL Editoru (`schema.sql`, `step7_undo_realtime.sql`). Sljedeće: **Verzija 2**.
+> Objavljeno: https://luna00010.github.io/fruit-tracker/ (GitHub Pages iz `main`, root). Repo: https://github.com/luna00010/fruit-tracker (public). Svaki `git push` na `main` automatski ažurira stranicu.
 > `js/app.js` je obična skripta (`defer`, bez ES modula) pa radi i bez servera. Ugrađeni pregled u Claude appu ne učitava vanjske skripte iz lokalne datoteke; za pravi test koristi Live Server.
 > Igrači: 🦦 Luna (korisnica), 🕊️ Veca, 🐙 Robi.
 > Tamni način: automatski prema postavci sustava (`prefers-color-scheme`), boje su CSS varijable u `:root`. Ručni prekidač možda kasnije.
