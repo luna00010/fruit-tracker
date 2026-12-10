@@ -208,3 +208,26 @@ legend {
   background: var(--accent);
   border-radius: 4px;
 }
+
+/* ===== Poruka potvrde (toast) ===== */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  transform: translate(-50%, 150%); /* skrivena ispod ruba ekrana */
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px var(--shadow);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.25s, opacity 0.25s;
+}
+/* JS doda klasu "show" i poruka uklizne gore */
+.toast.show {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}

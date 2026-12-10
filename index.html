@@ -13,6 +13,8 @@
   <meta name="theme-color" content="#14361a" media="(prefers-color-scheme: dark)">
   <title>Fruit tracker</title>
   <link rel="stylesheet" href="css/style.css">
+  <!-- defer: skripta se pokrene tek kad je cijeli HTML učitan -->
+  <script src="js/app.js" defer></script>
 </head>
 <body>
   <header class="top">
@@ -23,72 +25,30 @@
   <main>
     <!-- ===== UNOS ===== -->
     <form id="entry-form" class="card">
-      <!-- Radio gumbi: iz grupe s istim "name" može biti odabran samo jedan -->
       <fieldset>
         <legend>Tko si?</legend>
-        <div class="people">
-          <label class="choice">
-            <input type="radio" name="person" value="1" checked>
-            <span>🦦 Luna</span>
-          </label>
-          <label class="choice">
-            <input type="radio" name="person" value="2">
-            <span>🕊️ Veca</span>
-          </label>
-          <label class="choice">
-            <input type="radio" name="person" value="3">
-            <span>🐙 Robi</span>
-          </label>
-        </div>
+        <!-- Gumbe za osobe i voće puni JavaScript iz nizova u app.js -->
+        <div class="people" id="people"></div>
       </fieldset>
 
       <fieldset>
         <legend>Koje voće?</legend>
-        <div class="fruits">
-          <label class="choice fruit"><input type="radio" name="fruit" value="1" checked><span><b>🍎</b>Jabuka</span></label>
-          <label class="choice fruit"><input type="radio" name="fruit" value="2"><span><b>🍌</b>Banana</span></label>
-          <label class="choice fruit"><input type="radio" name="fruit" value="3"><span><b>🍊</b>Naranča</span></label>
-          <label class="choice fruit"><input type="radio" name="fruit" value="4"><span><b>🍐</b>Kruška</span></label>
-          <label class="choice fruit"><input type="radio" name="fruit" value="5"><span><b>🍇</b>Grožđe</span></label>
-          <label class="choice fruit"><input type="radio" name="fruit" value="6"><span><b>🍓</b>Jagode</span></label>
-          <label class="choice fruit"><input type="radio" name="fruit" value="7"><span><b>🥝</b>Kivi</span></label>
-          <label class="choice fruit"><input type="radio" name="fruit" value="8"><span><b>🍑</b>Breskva</span></label>
-          <label class="choice fruit"><input type="radio" name="fruit" value="9"><span><b>🍒</b>Trešnje</span></label>
-          <label class="choice fruit"><input type="radio" name="fruit" value="10"><span><b>🫐</b>Borovnice</span></label>
-          <label class="choice fruit"><input type="radio" name="fruit" value="11"><span><b>🍍</b>Ananas</span></label>
-          <label class="choice fruit"><input type="radio" name="fruit" value="12"><span><b>🥭</b>Mango</span></label>
-        </div>
+        <div class="fruits" id="fruits"></div>
       </fieldset>
 
-      <!-- type="button": u koraku 1 gumb još ništa ne radi (inače bi forma ponovno učitala stranicu) -->
-      <button type="button" class="eat-btn">Pojeo/la sam! 😋</button>
+      <!-- type="submit": klik šalje formu, a JS taj događaj presretne -->
+      <button type="submit" class="eat-btn">Pojeo/la sam! 😋</button>
     </form>
 
-    <!-- ===== LJESTVICA (izmišljeni podaci) ===== -->
+    <!-- ===== LJESTVICA ===== -->
     <section class="card">
       <h2>🏆 Ljestvica</h2>
-      <ol class="board">
-        <!-- --pct = koliki dio trake je ispunjen (u odnosu na prvog) -->
-        <li style="--pct: 100%">
-          <span class="medal">🥇</span>
-          <span class="name">🕊️ Veca</span>
-          <span class="count">14</span>
-          <span class="bar"></span>
-        </li>
-        <li style="--pct: 71%">
-          <span class="medal">🥈</span>
-          <span class="name">🦦 Luna</span>
-          <span class="count">10</span>
-          <span class="bar"></span>
-        </li>
-        <li style="--pct: 29%">
-          <span class="medal">🥉</span>
-          <span class="name">🐙 Robi</span>
-          <span class="count">4</span>
-          <span class="bar"></span>
-        </li>
-      </ol>
+      <!-- Redove ljestvice crta JavaScript -->
+      <ol class="board" id="board"></ol>
     </section>
   </main>
+
+  <!-- Kratka poruka potvrde nakon unosa; role="status" je čita i čitač ekrana -->
+  <div class="toast" id="toast" role="status"></div>
 </body>
 </html>
