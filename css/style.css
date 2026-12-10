@@ -283,3 +283,55 @@ legend {
 .periods .choice span {
   min-height: 40px;
 }
+
+/* ===== Titule ===== */
+.titles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.titles li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.titles .title {
+  color: var(--muted);
+}
+.titles .holder {
+  font-weight: 600;
+  text-align: right;
+}
+
+/* ===== Povijest ===== */
+.history summary {
+  font-weight: 700;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.history h3 {
+  margin: 16px 0 6px;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+.history-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+.history-row:last-child {
+  border-bottom: none;
+}
+.history-row .when {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.history-row .who {
+  text-align: right;
+}

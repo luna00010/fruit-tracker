@@ -7,7 +7,7 @@ const ENTRY_COLUMNS = "id, person_id, activity_id, created_at";
 
 // Supabase vraća { data, error }; grešku bacimo dalje da je app.js uhvati
 async function getPeople() {
-  const { data, error } = await db.from("people").select("id, name, emoji").order("id");
+  const { data, error } = await db.from("people").select("id, name, emoji, gender").order("id");
   if (error) throw error;
   return data;
 }

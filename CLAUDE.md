@@ -18,7 +18,7 @@ Web stranica na kojoj troje prijatelja (svi iPhone) bilježi koliko su voća poj
 - Hosting: **GitHub Pages** (ili Netlify). Na iPhoneu: Safari → Share → Add to Home Screen.
 - Mora lijepo raditi na mobitelu (iPhone Safari).
 
-> Status: plan **odobren** (10.12.2026.). **Verzija 1 gotova** (koraci 0–7). SQL datoteke u `supabase/` pokreće korisnica ručno u SQL Editoru (`schema.sql`, `step7_undo_realtime.sql`). **V2 koraci 1–2 gotovi i objavljeni** (`v2_step1_activities.sql` pokrenut, 120 unosa preneseno). Sljedeće: V2 korak 3 (pobjednici, titule, povijest).
+> Status: plan **odobren** (10.12.2026.). **Verzija 1 gotova** (koraci 0–7). SQL datoteke u `supabase/` pokreće korisnica ručno u SQL Editoru (`schema.sql`, `step7_undo_realtime.sql`). **V2 koraci 1–2 objavljeni.** **V2 korak 3 commitan lokalno, NIJE pushan**: čeka da korisnica pokrene `supabase/v2_step3_titles.sql` (stupac `people.gender`, nove aktivnosti). Nakon SQL-a: push.
 > Objavljeno: https://luna00010.github.io/fruit-tracker/ (GitHub Pages iz `main`, root). Repo: https://github.com/luna00010/fruit-tracker (public). Svaki `git push` na `main` automatski ažurira stranicu.
 > `js/app.js` je obična skripta (`defer`, bez ES modula) pa radi i bez servera. Ugrađeni pregled u Claude appu ne učitava vanjske skripte iz lokalne datoteke; za pravi test koristi Live Server.
 > Igrači: 🦦 Luna (korisnica), 🕊️ Veca, 🐙 Robi. Oblik titule: Luna i Veca **gospodarica**, Robi **gospodar**.
@@ -87,9 +87,10 @@ Aplikacija više nije samo za voće nego za sve dobre navike (voće, trening, u�
 Koraci:
 1. Aktivnosti umjesto voća: tablica `activities` (kategorija, emoji, bodovi), unosi u `entries`; prijenos postojećih `eatings`. UI: prvo kategorija, pa aktivnost.
 2. Bodovi + ljestvica **Danas** (od ponoći) i **Tjedan** (od ponedjeljka 00:00, Europe/Zagreb). Sve se računa iz unosa, bez resetiranja i cron poslova.
-3. Pobjednici i titule + povijest. Titule: **Gospodar / Gospodarica dana/tjedna** (NE kralj/kraljica).
+3. Pobjednici i titule + povijest (`js/titles.js`). Titulu nosiš idući dan/tjedan. Titule: 🏆 **Gospodar / Gospodarica dana**, 👑 **Gospodar / Gospodarica tjedna** (NE kralj/kraljica), 🦥 **Lijenčina dana**, ☕ **Plaća specijalnu kavu** (zadnji u tjednu). Izjednačeni dijele titulu; svi jednaki = nema titula. Oblik po `people.gender` ('m'/'f').
 4. Slika kao dokaz (Supabase Storage). **Bez AI-ja:** unos vrijedi odmah, ostali ga mogu osporiti (👎); ako oba ostala ospore, bodovi padaju.
-5. Serije (streak), značke, kazne za zadnjeg (npr. plaća kavu).
+5. Serije (streak), značke.
+6. **Minus bodovi** (želja korisnice, kasnije): aktivnosti s negativnim bodovima (loše navike). Treba promijeniti `check (points > 0)` u `activities` na `points <> 0` i paziti da ljestvica/titule rade s negativnim zbrojem.
 
 ### Kasnije (ako stignemo)
 Profili (i prijava), grafovi, notifikacije.

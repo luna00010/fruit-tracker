@@ -12,6 +12,8 @@ const categoriesBox = document.getElementById("categories");
 const activitiesBox = document.getElementById("activities");
 const periodsBox = document.getElementById("periods");
 const board = document.getElementById("board");
+const titlesList = document.getElementById("titles");
+const historyBox = document.getElementById("history");
 const toast = document.getElementById("toast");
 
 // Brzo traženje po id-u: activityById[5] → aktivnost s id 5
@@ -64,6 +66,11 @@ function selectedPeriodStart() {
 }
 
 // ===== LJESTVICA =====
+// Koliko bodova vrijedi jedan unos
+function pointsOf(entry) {
+  return activityById[entry.activity_id]?.points ?? 0; // ?. : ako aktivnost ne postoji, 0
+}
+
 // Zbroji bodove po osobi od zadanog trenutka i vrati osobe sortirane od najboljeg.
 function computeScores(since) {
   const scores = people.map((p) => ({ ...p, points: 0 }));
@@ -71,8 +78,7 @@ function computeScores(since) {
   for (const e of entries) {
     if (new Date(e.created_at) < since) continue;
     const s = scores.find((s) => s.id === e.person_id);
-    const activity = activityById[e.activity_id];
-    if (s && activity) s.points += activity.points;
+    if (s) s.points += pointsOf(e);
   }
 
   scores.sort((a, b) => b.points - a.points);
@@ -101,6 +107,61 @@ function renderBoard() {
     .join("");
 }
 
+// ===== TITULE I POVIJEST =====
+const who = (p) => `${p.emoji} ${p.name}`;
+
+function renderTitles(history) {
+  const { day, week } = currentTitles(history);
+  const rows = [];
+  // Svaki nositelj ima svoj red (izjednačeni dijele titulu)
+  if (week) {
+    for (const s of week.winners) rows.push(["👑", masterTitle(s.person, "week"), who(s.person)]);
+    for (const s of week.losers) rows.push(["☕", "Plaća specijalnu kavu", who(s.person)]);
+  }
+  if (day) {
+    for (const s of day.winners) rows.push(["🏆", masterTitle(s.person, "day"), who(s.person)]);
+    for (const s of day.losers) rows.push(["🦥", "Lijenčina dana", who(s.person)]);
+  }
+
+  titlesList.innerHTML = rows.length
+    ? rows.map(([icon, title, holder]) =>
+        `<li><span class="title">${icon} ${title}</span><span class="holder">${holder}</span></li>`).join("")
+    : "<li>Još nema titula. Prve se dijele nakon ponoći 🌙</li>";
+}
+
+// Jedan red povijesti: pobjednici (s bodovima) · zadnji
+function historyRow(when, result, winIcon, loseIcon) {
+  const text = result
+    ? `${winIcon} ${result.winners.map((s) => `${who(s.person)} (${s.points})`).join(", ")}` +
+      ` · ${loseIcon} ${result.losers.map((s) => who(s.person)).join(", ")}`
+    : "izjednačeno 🤝";
+  return `<div class="history-row"><span class="when">${when}</span><span class="who">${text}</span></div>`;
+}
+
+function renderHistory(history) {
+  const days = history.days.slice(0, 7);   // zadnjih 7 dana
+  const weeks = history.weeks.slice(0, 4); // zadnja 4 tjedna
+  if (!days.length) {
+    historyBox.innerHTML = "<p>Povijest počinje sutra.</p>";
+    return;
+  }
+  historyBox.innerHTML =
+    "<h3>Dani</h3>" +
+    days.map((d) => historyRow(formatDay(d.key), d.result, "🏆", "🦥")).join("") +
+    (weeks.length
+      ? "<h3>Tjedni</h3>" +
+        weeks.map((w) => historyRow(`od ${formatDay(w.key).split(" ")[1]}`, w.result, "👑", "☕")).join("")
+      : "");
+}
+
+// Sve što ovisi o unosima
+function renderAll() {
+  renderBoard();
+  const history = computeHistory(entries, people, pointsOf);
+  renderTitles(history);
+  renderHistory(history);
+}
+
 // ===== PORUKA POTVRDE =====
 let toastTimer;
 // action (neobavezno): { label, onClick } → gumb u poruci, npr. "Poništi"
@@ -126,12 +187,12 @@ function showToast(text, action) {
 function addEntryLocal(row) {
   if (entries.some((e) => e.id === row.id)) return;
   entries.push(row);
-  renderBoard();
+  renderAll();
 }
 
 function removeEntryLocal(id) {
   entries = entries.filter((e) => e.id !== id);
-  renderBoard();
+  renderAll();
 }
 
 async function undoEntry(id) {
@@ -200,7 +261,7 @@ async function init() {
   renderChoices(peopleBox, people, "person", (p) => `${p.emoji} ${p.name}`);
   renderChoices(categoriesBox, categories, "category", (c) => `<b>${c.emoji}</b>${c.name}`, "category");
   renderActivities();
-  renderBoard();
+  renderAll();
 
   // Uživo: unosi drugih odmah se vide na ljestvici
   onEntriesChange((payload) => {
@@ -214,7 +275,7 @@ async function init() {
     if (document.visibilityState !== "visible") return;
     try {
       entries = await getEntries();
-      renderBoard();
+      renderAll();
     } catch (err) {
       console.error(err);
     }
