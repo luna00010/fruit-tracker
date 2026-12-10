@@ -1,0 +1,7 @@
+# Windows / macOS smeće
+Thumbs.db
+.DS_Store
+
+# Lokalne postavke editora i Claudea
+.vscode/
+.claude/settings.local.json
