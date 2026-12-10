@@ -26,7 +26,7 @@
 <body>
   <header class="top">
     <h1>🍉 Fruit tracker</h1>
-    <p class="subtitle">Tko pojede najviše?</p>
+    <p class="subtitle">Tko je najproduktivniji?</p>
   </header>
 
   <main>
@@ -34,23 +34,32 @@
     <form id="entry-form" class="card">
       <fieldset>
         <legend>Tko si?</legend>
-        <!-- Gumbe za osobe i voće puni JavaScript iz nizova u app.js -->
+        <!-- Gumbe puni JavaScript iz podataka iz baze -->
         <div class="people" id="people"></div>
       </fieldset>
 
       <fieldset>
-        <legend>Koje voće?</legend>
-        <div class="fruits" id="fruits"></div>
+        <legend>Kategorija</legend>
+        <div class="categories" id="categories"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Što si napravio/la?</legend>
+        <div class="activities" id="activities"></div>
       </fieldset>
 
       <!-- type="submit": klik šalje formu, a JS taj događaj presretne -->
-      <button type="submit" class="eat-btn">Pojeo/la sam! 😋</button>
+      <button type="submit" class="eat-btn">Gotovo! 💪</button>
     </form>
 
     <!-- ===== LJESTVICA ===== -->
     <section class="card">
       <h2>🏆 Ljestvica</h2>
-      <!-- Redove ljestvice crta JavaScript -->
+      <!-- Danas = od ponoći, Tjedan = od ponedjeljka; sve se računa iz unosa -->
+      <div class="periods" id="periods">
+        <label class="choice"><input type="radio" name="period" value="day" checked><span>Danas</span></label>
+        <label class="choice"><input type="radio" name="period" value="week"><span>Tjedan</span></label>
+      </div>
       <ol class="board" id="board"><li>Učitavam…</li></ol>
     </section>
   </main>

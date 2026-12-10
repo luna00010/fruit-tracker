@@ -18,10 +18,11 @@ Web stranica na kojoj troje prijatelja (svi iPhone) bilježi koliko su voća poj
 - Hosting: **GitHub Pages** (ili Netlify). Na iPhoneu: Safari → Share → Add to Home Screen.
 - Mora lijepo raditi na mobitelu (iPhone Safari).
 
-> Status: plan **odobren** (10.12.2026.). **Verzija 1 gotova** (koraci 0–7). SQL datoteke u `supabase/` pokreće korisnica ručno u SQL Editoru (`schema.sql`, `step7_undo_realtime.sql`). Sljedeće: **Verzija 2**.
+> Status: plan **odobren** (10.12.2026.). **Verzija 1 gotova** (koraci 0–7). SQL datoteke u `supabase/` pokreće korisnica ručno u SQL Editoru (`schema.sql`, `step7_undo_realtime.sql`). **V2 koraci 1–2 napisani i commitani lokalno, NISU pushani**: čekaju da korisnica pokrene `supabase/v2_step1_activities.sql` (stara stranica čita `fruits`/`eatings`, nova `activities`/`entries`). Nakon SQL-a: push.
 > Objavljeno: https://luna00010.github.io/fruit-tracker/ (GitHub Pages iz `main`, root). Repo: https://github.com/luna00010/fruit-tracker (public). Svaki `git push` na `main` automatski ažurira stranicu.
 > `js/app.js` je obična skripta (`defer`, bez ES modula) pa radi i bez servera. Ugrađeni pregled u Claude appu ne učitava vanjske skripte iz lokalne datoteke; za pravi test koristi Live Server.
-> Igrači: 🦦 Luna (korisnica), 🕊️ Veca, 🐙 Robi.
+> Igrači: 🦦 Luna (korisnica), 🕊️ Veca, 🐙 Robi. Oblik titule: Luna i Veca **gospodarica**, Robi **gospodar**.
+> Prijedlog aktivnosti/bodova/titula za V2 poslan u razgovoru (voće 1–3, trening, učenje, zdravlje; bez slike = pola bodova; titule dana/tjedna, Lijenčina dana, Plaća kavu).
 > Tamni način: automatski prema postavci sustava (`prefers-color-scheme`), boje su CSS varijable u `:root`. Ručni prekidač možda kasnije.
 > Git repo pokrenut (grana `main`). VS Code i Live Server (Ritwick Dey) instalirani.
 
@@ -35,13 +36,17 @@ Web stranica na kojoj troje prijatelja (svi iPhone) bilježi koliko su voća poj
 
 U bazu spremamo samo **događaje** ("osoba X pojela voće Y u trenutku T"). Ljestvica, bodovi, tjedne sezone, serije i značke se **računaju** iz tih događaja, pa V2/V3 ne traže prepravljanje baze, samo nove izračune.
 
-### Tablice (V1)
+### Tablice (V2)
 
-| tablica   | stupci                                      |
-|-----------|---------------------------------------------|
-| `people`  | id, name, emoji                             |
-| `fruits`  | id, name, emoji, points (u V1 svima 1)      |
-| `eatings` | id, person_id, fruit_id, created_at         |
+| tablica      | stupci                                                   |
+|--------------|----------------------------------------------------------|
+| `people`     | id, name, emoji                                          |
+| `categories` | id, name, emoji, sort                                    |
+| `activities` | id, category_id, name, emoji, points, active             |
+| `entries`    | id, person_id, activity_id, created_at                   |
+
+Stare V1 tablice `fruits` i `eatings` ostaju kao kopija (unosi preneseni u `entries`), aplikacija ih više ne koristi.
+Nova aktivnost = novi red u `activities` (Table Editor), bez promjene koda. `active = false` je skriva.
 
 ## Struktura mape
 
@@ -76,16 +81,15 @@ Koraci:
 6. Objava: GitHub Pages, test na sva tri iPhonea, dodavanje na početni zaslon.
 7. Dorada: gumb "poništi zadnji unos" i automatsko osvježavanje (Supabase realtime) kad netko drugi upiše.
 
-### Verzija 2: bodovi i sezone
-- Bodovi po voću (jabuka 1, mango 3, nar 5... rjeđe voće = više bodova): stupac `fruits.points`.
-- Tjedne sezone: ljestvica broji unose od ponedjeljka 00:00 (Europe/Zagreb). Pobjednik dobije titulu; prošli tjedan se računa pri otvaranju stranice, bez cron poslova.
+### Verzija 2: produktivnost (odobreno 10.12.2026., zamjenjuje stari plan V2/V3)
+Aplikacija više nije samo za voće nego za sve dobre navike (voće, trening, učenje...). Treba novo ime.
 
-### Verzija 3: zabava
-- Serije (streak): dani zaredom s barem jednim voćem, računato iz `eatings`.
-- "Voće tjedna": dvostruki bodovi (mala dodatna tablica).
-- Značke: "Vitaminski ludak", "Egzotičar" (5 različitih vrsta), "Banana ovisnik".
-- Slika kao dokaz (Supabase Storage); ostali je mogu osporiti (tablica `disputes`).
-- Smiješne titule i kazne: zadnji na ljestvici dobije titulu ili plaća kavu.
+Koraci:
+1. Aktivnosti umjesto voća: tablica `activities` (kategorija, emoji, bodovi), unosi u `entries`; prijenos postojećih `eatings`. UI: prvo kategorija, pa aktivnost.
+2. Bodovi + ljestvica **Danas** (od ponoći) i **Tjedan** (od ponedjeljka 00:00, Europe/Zagreb). Sve se računa iz unosa, bez resetiranja i cron poslova.
+3. Pobjednici i titule + povijest. Titule: **Gospodar / Gospodarica dana/tjedna** (NE kralj/kraljica).
+4. Slika kao dokaz (Supabase Storage). **Bez AI-ja:** unos vrijedi odmah, ostali ga mogu osporiti (👎); ako oba ostala ospore, bodovi padaju.
+5. Serije (streak), značke, kazne za zadnjeg (npr. plaća kavu).
 
 ### Kasnije (ako stignemo)
 Profili (i prijava), grafovi, notifikacije.

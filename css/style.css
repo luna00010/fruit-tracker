@@ -96,9 +96,23 @@ legend {
   grid-template-columns: repeat(3, 1fr); /* 3 jednaka stupca */
   gap: 8px;
 }
-.fruits {
+.categories {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.category span {
+  flex-direction: column;
+  font-size: 0.75rem;
+}
+.category b {
+  font-size: 1.4rem;
+  line-height: 1.2;
+}
+.activities {
+  display: grid;
+  /* koliko god stupaca stane, svaki barem 70px */
+  grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
   gap: 8px;
 }
 
@@ -139,13 +153,13 @@ legend {
   outline-offset: 2px;
 }
 
-/* Voće: emoji iznad imena */
-.fruit span {
+/* Aktivnost: emoji iznad imena, bodovi ispod */
+.activity span {
   flex-direction: column;
   min-height: 72px;
   font-size: 0.75rem;
 }
-.fruit b {
+.activity b {
   font-size: 1.8rem;
   line-height: 1.2;
 }
@@ -250,4 +264,22 @@ legend {
 
 .eat-btn:disabled {
   opacity: 0.6; /* dok se sprema */
+}
+
+/* Bodovi na pločici aktivnosti */
+.pts {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.7rem;
+}
+
+/* Kartice Danas / Tjedan */
+.periods {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.periods .choice span {
+  min-height: 40px;
 }
