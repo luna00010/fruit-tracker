@@ -13,7 +13,14 @@
   <meta name="theme-color" content="#14361a" media="(prefers-color-scheme: dark)">
   <title>Fruit tracker</title>
   <link rel="stylesheet" href="css/style.css">
-  <!-- defer: skripta se pokrene tek kad je cijeli HTML učitan -->
+  <!-- Ikona na početnom zaslonu iPhonea i opis "aplikacije" -->
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="icon" href="assets/icons/icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <!-- defer: skripte se pokrenu tek kad je cijeli HTML učitan, i to ovim redom -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/db.js" defer></script>
   <script src="js/app.js" defer></script>
 </head>
 <body>
@@ -44,7 +51,7 @@
     <section class="card">
       <h2>🏆 Ljestvica</h2>
       <!-- Redove ljestvice crta JavaScript -->
-      <ol class="board" id="board"></ol>
+      <ol class="board" id="board"><li>Učitavam…</li></ol>
     </section>
   </main>
 

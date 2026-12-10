@@ -9,6 +9,7 @@ Web stranica na kojoj troje prijatelja (svi iPhone) bilježi koliko su voća poj
 - Prvo pokaži primjer, pa teoriju.
 - **Ništa ne piši (kod, datoteke) dok korisnica ne odobri plan/korak.**
 - Komunikacija na hrvatskom.
+- **Poruke kratke:** samo vrlo kratko reci što je napravljeno, bez dugih objašnjenja (osim ako pita).
 
 ## Tehnologija
 
@@ -17,7 +18,7 @@ Web stranica na kojoj troje prijatelja (svi iPhone) bilježi koliko su voća poj
 - Hosting: **GitHub Pages** (ili Netlify). Na iPhoneu: Safari → Share → Add to Home Screen.
 - Mora lijepo raditi na mobitelu (iPhone Safari).
 
-> Status: plan **odobren** (10.12.2026.). Koraci 0–2 gotovi, sljedeći je **V1, korak 3** (tablice u Supabaseu).
+> Status: plan **odobren** (10.12.2026.). Koraci 0–5 gotovi (tablice: `supabase/schema.sql`, pokrenuto u SQL Editoru), sljedeći je **V1, korak 6** (objava na GitHub Pages).
 > `js/app.js` je obična skripta (`defer`, bez ES modula) pa radi i bez servera. Ugrađeni pregled u Claude appu ne učitava vanjske skripte iz lokalne datoteke; za pravi test koristi Live Server.
 > Igrači: 🦦 Luna (korisnica), 🕊️ Veca, 🐙 Robi.
 > Tamni način: automatski prema postavci sustava (`prefers-color-scheme`), boje su CSS varijable u `:root`. Ručni prekidač možda kasnije.

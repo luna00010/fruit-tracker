@@ -231,3 +231,7 @@ legend {
   transform: translate(-50%, 0);
   opacity: 1;
 }
+
+.eat-btn:disabled {
+  opacity: 0.6; /* dok se sprema */
+}

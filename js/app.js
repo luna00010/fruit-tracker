@@ -1,30 +1,8 @@
 // ===== PODACI =====
-// Zasad su u memoriji i nestanu kad osvježiš stranicu.
-// U koraku 4 dolaze iz baze, u istom obliku kao tablice people, fruits i eatings.
-
-const people = [
-  { id: 1, name: "Luna", emoji: "🦦" },
-  { id: 2, name: "Veca", emoji: "🕊️" },
-  { id: 3, name: "Robi", emoji: "🐙" },
-];
-
-const fruits = [
-  { id: 1, name: "Jabuka", emoji: "🍎" },
-  { id: 2, name: "Banana", emoji: "🍌" },
-  { id: 3, name: "Naranča", emoji: "🍊" },
-  { id: 4, name: "Kruška", emoji: "🍐" },
-  { id: 5, name: "Grožđe", emoji: "🍇" },
-  { id: 6, name: "Jagode", emoji: "🍓" },
-  { id: 7, name: "Kivi", emoji: "🥝" },
-  { id: 8, name: "Breskva", emoji: "🍑" },
-  { id: 9, name: "Trešnje", emoji: "🍒" },
-  { id: 10, name: "Borovnice", emoji: "🫐" },
-  { id: 11, name: "Ananas", emoji: "🍍" },
-  { id: 12, name: "Mango", emoji: "🥭" },
-];
-
-// Svaki unos je jedan događaj: tko, što i kada.
-const eatings = [];
+// Pune se iz baze pri pokretanju (vidi init na dnu).
+let people = [];
+let fruits = [];
+let eatings = []; // svaki unos je jedan događaj: tko, što i kada
 
 // ===== ELEMENTI STRANICE =====
 const form = document.getElementById("entry-form");
@@ -92,23 +70,46 @@ function showToast(text) {
 }
 
 // ===== UNOS =====
-form.addEventListener("submit", (event) => {
+const eatBtn = form.querySelector(".eat-btn");
+
+form.addEventListener("submit", async (event) => {
   event.preventDefault(); // inače bi preglednik ponovno učitao stranicu
 
   const data = new FormData(form);
   const personId = Number(data.get("person"));
   const fruitId = Number(data.get("fruit"));
 
-  eatings.push({ person_id: personId, fruit_id: fruitId, created_at: new Date() });
+  eatBtn.disabled = true; // spriječi dupli unos dok čekamo bazu
+  try {
+    const saved = await addEating(personId, fruitId);
+    eatings.push(saved);
+    renderBoard();
 
-  renderBoard();
-
-  const person = people.find((p) => p.id === personId);
-  const fruit = fruits.find((f) => f.id === fruitId);
-  showToast(`${person.emoji} ${person.name} +1 ${fruit.emoji}`);
+    const person = people.find((p) => p.id === personId);
+    const fruit = fruits.find((f) => f.id === fruitId);
+    showToast(`${person.emoji} ${person.name} +1 ${fruit.emoji}`);
+  } catch (err) {
+    console.error(err);
+    showToast("⚠️ Nije spremljeno, pokušaj ponovno");
+  } finally {
+    eatBtn.disabled = false; // izvrši se uvijek, i nakon uspjeha i nakon greške
+  }
 });
 
 // ===== POKRETANJE =====
-renderChoices(peopleBox, people, "person", (p) => `${p.emoji} ${p.name}`);
-renderChoices(fruitsBox, fruits, "fruit", (f) => `<b>${f.emoji}</b>${f.name}`);
-renderBoard();
+async function init() {
+  try {
+    // Sva tri upita šalju se istovremeno; čekamo da stignu svi
+    [people, fruits, eatings] = await Promise.all([getPeople(), getFruits(), getEatings()]);
+  } catch (err) {
+    console.error(err);
+    board.innerHTML = "<li>⚠️ Nema veze s bazom. Pokušaj osvježiti stranicu.</li>";
+    return;
+  }
+
+  renderChoices(peopleBox, people, "person", (p) => `${p.emoji} ${p.name}`);
+  renderChoices(fruitsBox, fruits, "fruit", (f) => `<b>${f.emoji}</b>${f.name}`);
+  renderBoard();
+}
+
+init();
