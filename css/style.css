@@ -441,3 +441,31 @@ legend {
   color: var(--muted);
   font-size: 0.9rem;
 }
+
+/* ===== Serije i značke ===== */
+.streak {
+  font-size: 0.85rem;
+  color: #f57c00;
+  font-weight: 700;
+}
+.badge-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.badge-list small {
+  color: var(--muted);
+}
+.badge-icons {
+  font-size: 1.5rem;
+  letter-spacing: 4px;
+}
+.badge-legend summary {
+  margin-top: 12px;
+  color: var(--muted);
+  font-weight: 600;
+  cursor: pointer;
+}

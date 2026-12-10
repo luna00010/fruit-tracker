@@ -5,6 +5,7 @@ let categories = [];
 let activities = [];
 let entries = []; // svaki unos je jedan događaj: tko, što i kada
 let disputes = []; // osporavanja (👎): tko je osporio koji unos
+let stats = {};    // po osobi: { streak, bestStreak, badges } (računa renderAll)
 
 // ===== ELEMENTI STRANICE =====
 const form = document.getElementById("entry-form");
@@ -15,6 +16,8 @@ const periodsBox = document.getElementById("periods");
 const board = document.getElementById("board");
 const titlesList = document.getElementById("titles");
 const historyBox = document.getElementById("history");
+const badgesList = document.getElementById("badges");
+const badgeLegend = document.getElementById("badge-legend");
 const toast = document.getElementById("toast");
 const feed = document.getElementById("feed");
 const photoInput = document.getElementById("photo");
@@ -120,7 +123,7 @@ function renderBoard() {
       return `
         <li style="--pct: ${pct}%">
           <span class="medal">${medal}</span>
-          <span class="name">${s.emoji} ${s.name}</span>
+          <span class="name">${s.emoji} ${s.name}${streakTag(s.id)}</span>
           <span class="count">${fmt(s.points)}</span>
           <span class="bar"></span>
         </li>`;
@@ -248,13 +251,54 @@ feed.addEventListener("click", async (event) => {
   }
 });
 
+// ===== SERIJE I ZNAČKE =====
+// "🔥 3" uz ime ako je serija barem 2 dana
+function streakTag(personId) {
+  const streak = stats[personId]?.streak ?? 0;
+  return streak >= 2 ? ` <span class="streak">🔥 ${streak}</span>` : "";
+}
+
+function computeStats() {
+  stats = {};
+  for (const p of people) {
+    const valid = entries.filter((e) => e.person_id === p.id && pointsOf(e) > 0);
+    stats[p.id] = personStats(valid, activityById, categories);
+  }
+}
+
+function renderBadges() {
+  badgesList.innerHTML = people
+    .map((p) => {
+      const s = stats[p.id];
+      const icons = s.badges.map((b) => `<span title="${b.name}">${b.emoji}</span>`).join("");
+      return `
+        <li>
+          <div><b>${who(p)}</b> <small>🔥 ${s.streak} (najduža ${s.bestStreak})</small></div>
+          <div class="badge-icons">${icons || "<small>još nijedna</small>"}</div>
+        </li>`;
+    })
+    .join("");
+
+  // Popis svih znački: opis i tko je ima
+  badgeLegend.innerHTML = BADGES.map((b) => {
+    const holders = people.filter((p) => stats[p.id].badges.includes(b)).map((p) => p.emoji).join(" ");
+    return `
+      <div class="history-row">
+        <span>${b.emoji} <b>${b.name}</b><br><small>${b.desc}</small></span>
+        <span class="who">${holders}</span>
+      </div>`;
+  }).join("");
+}
+
 // Sve što ovisi o unosima
 function renderAll() {
+  computeStats(); // prvo, jer ljestvica i značke koriste serije
   renderBoard();
   const history = computeHistory(entries, people, pointsOf);
   renderTitles(history);
   renderHistory(history);
   renderFeed();
+  renderBadges();
 }
 
 // ===== PORUKA POTVRDE =====
